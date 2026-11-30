@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="TACHIEは、画像・動画の無断加工、公開、拡散、なりすまし等の被害について、情報と対応の選択肢を整理する支援サービスを目指しています。">
+<meta name="description" content="TACHIEは、画像・動画の無断加工、公開、拡散、AI生成画像、なりすまし等について、状況整理と対応方法、公的な相談先を確認するための情報サイトです。">
+<meta name="theme-color" content="#eaf6fc">
+<link rel="canonical" href="https://v4k5t828dw-beep.github.io/tachie-demo/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="TACHIE">
+<meta property="og:title" content="TACHIE｜画像・動画に関する被害を整理し、次の対応へ">
+<meta property="og:description" content="画像・動画の無断加工や公開、拡散、なりすまし等について、状況整理と公的な情報・相談先を確認できます。">
+<meta property="og:url" content="https://v4k5t828dw-beep.github.io/tachie-demo/">
+<meta name="twitter:card" content="summary">
 <title>TACHIE｜画像・動画に関する被害の情報と対応を整理する</title>
 <style>
 :root{
@@ -12,6 +21,10 @@
  --shadow:0 16px 40px rgba(31,91,128,.10)
 }
 *{box-sizing:border-box}html{scroll-behavior:smooth}
+.skip-link{position:absolute;left:12px;top:-60px;background:#fff;color:var(--blue-dark);padding:9px 13px;border:2px solid var(--blue-deep);border-radius:7px;z-index:30}
+.skip-link:focus{top:10px}
+.menu-toggle{display:none;border:1px solid var(--line);background:#fff;color:var(--blue-dark);border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+.menu-toggle:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #287eae;outline-offset:3px}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.75}
 a{color:var(--blue-dark)}button{font:inherit}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}
 header{height:74px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);display:flex;align-items:center}
@@ -65,16 +78,27 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:
 .result{font-size:13px;color:var(--blue-dark);font-weight:700;min-height:20px}
 .back{border:0;background:transparent;color:var(--blue-dark);font-size:13px;text-decoration:underline;cursor:pointer;padding:7px 0}
 .smallprint{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:15px}
-@media(max-width:760px){nav{display:none}.hero{padding:56px 0}.hero-grid{grid-template-columns:1fr;gap:25px}.cards,.steps,.stats{grid-template-columns:1fr}section{padding:55px 0}.cta{display:block;padding:27px}.cta .btn{margin-top:17px}.footer{display:block}.footer span{display:block;margin-top:7px}}
+@media(max-width:760px){
+ header{position:relative}
+ .nav{gap:12px}
+ .menu-toggle{display:inline-flex;align-items:center;gap:6px}
+ nav{display:none;position:absolute;top:73px;left:0;right:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;box-shadow:var(--shadow);flex-direction:column;gap:0}
+ .nav.menu-open nav{display:flex}
+ nav a{padding:12px 4px;border-bottom:1px solid #edf3f6}
+ nav a:last-child{border-bottom:0}
+ .hero{padding:56px 0}.hero-grid{grid-template-columns:1fr;gap:25px}.cards,.steps,.stats{grid-template-columns:1fr}section{padding:55px 0}.cta{display:block;padding:27px}.cta .btn{margin-top:17px}.footer{display:block}.footer span{display:block;margin-top:7px}
+}
 </style>
   <meta name="google-site-verification" content="XCkZOrW5-1gvG2ve29lqBO9Q0TpZkU8iB4HaSl6Ibb8" />
 </head>
 <body>
+<a class="skip-link" href="#main">本文へスキップ</a>
 <header><div class="wrap nav">
 <a class="logo brand-lockup" href="#"><svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="手のひらで塔を支える仮シンボル"><path d="M17 25V12h4V8h6v4h4v13" fill="none" stroke="#287eae" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 25h20v5H14z" fill="#8fcdf0" stroke="#287eae" stroke-width="2"/><path d="M5 31c4-2 7-2 10 0l6 4h12l7-5c2-1 4 0 4 2 0 1-1 2-2 3l-8 7H18l-9-5c-3-2-5-3-4-6z" fill="#eaf6fc" stroke="#287eae" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 16h6M21 21h6" stroke="#287eae" stroke-width="1.6" stroke-linecap="round"/></svg><span style="color:var(--ink)">TA<span>CH</span>IE</span></a>
-<nav><a href="#scope">対象となる被害</a><a href="#data">公的データ</a><a href="#flow">相談の流れ</a><a href="#sources">根拠・相談先</a></nav>
+<button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false">メニュー ☰</button>
+<nav id="mainNav" aria-label="メインメニュー"><a href="#scope">対象となる被害</a><a href="#data">公的データ</a><a href="#flow">相談の流れ</a><a href="#sources">根拠・相談先</a></nav>
 </div></header>
-<main>
+<main id="main">
 <section class="hero"><div class="wrap hero-grid">
 <div>
 <div class="eyebrow">INFORMATION &amp; RESPONSE SUPPORT</div>
@@ -120,7 +144,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:
 <section id="sources"><div class="wrap">
 <div class="head"><div class="eyebrow">SOURCES &amp; SUPPORT</div><h2>根拠資料・公的な相談先</h2><p>以下は情報を確認するための公的資料・窓口です。窓口ごとに対応範囲が異なります。</p></div>
 <div class="sources">
-<div class="source-item"><strong>警察庁｜児童の画像を生成AI等により性的に加工し悪用した事案</strong><p>統計の対象・件数・内訳を確認できます。</p><a href="https://www.npa.go.jp/publications/statistics/safetylife/pdf_r7_syonenkohosiryo.pdf" target="_blank" rel="noopener">警察庁の公表資料を確認</a></div>
+<div class="source-item"><strong>警察庁｜令和7年におけるサイバー空間をめぐる脅威の情勢等について</strong><p>特集Ⅰ・図表3（PDF 10ページ）で、児童の画像を生成AI等により性的に加工し悪用した事案の114件・内訳を確認できます。</p><a href="https://www.npa.go.jp/publications/statistics/cybersecurity/data/R7/R07_cyber_jousei.pdf" target="_blank" rel="noopener">警察庁の公表資料を確認</a></div>
 <div class="source-item"><strong>法務省｜肖像、声等の無断利用による民事責任に関する報告書</strong><p>肖像等をみだりに利用されない権利、損害賠償、差止め、不正競争防止法などの論点を整理した資料です。個別事案の結論を一律に示すものではありません。</p><a href="https://www.moj.go.jp/MINJI/minji05_00778" target="_blank" rel="noopener">法務省の報告書案内を確認</a></div>
 <div class="source-item"><strong>違法・有害情報相談センター（総務省委託事業）</strong><p>ネット上の違法・有害情報について、削除方法や発信者特定方法などの助言を行います。削除請求を本人に代わって行う機関ではありません。</p><a href="https://www.ihaho.jp/" target="_blank" rel="noopener">公式サイトを確認</a></div>
 <div class="source-item"><strong>法務省｜インターネット人権相談</strong><p>ネット上の人権侵害などを相談できます。事案に応じて削除依頼の助言や、法務局からプロバイダ等への削除要請を行う場合があります。必ず削除されるわけではありません。</p><a href="https://www.moj.go.jp/JINKEN/index_soudan.html" target="_blank" rel="noopener">相談窓口を確認</a></div>
@@ -208,7 +232,11 @@ function open(){modal.classList.add('open');reset()}
 document.getElementById('start').onclick=open;document.getElementById('start2').onclick=open;
 document.getElementById('close').onclick=()=>modal.classList.remove('open');
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){modal.classList.remove('open');closeMenu()}});
+const menuToggle=document.getElementById('menuToggle'), mainNav=document.getElementById('mainNav'), navWrap=document.querySelector('.nav');
+function closeMenu(){navWrap.classList.remove('menu-open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='メニュー ☰'}
+menuToggle.onclick=()=>{const isOpen=menuToggle.getAttribute('aria-expanded')==='true';if(isOpen){closeMenu()}else{navWrap.classList.add('menu-open');menuToggle.setAttribute('aria-expanded','true');menuToggle.textContent='閉じる ×'}};
+mainNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 back.onclick=()=>{if(currentStep===0||title.textContent==='選択内容を整理しました'){reset();return}currentStep=Math.max(0,currentStep-1);delete answers[steps[currentStep].key];renderStep()};
 reset();
 </script>
