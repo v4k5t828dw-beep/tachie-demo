@@ -78,7 +78,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:
 .result{font-size:13px;color:var(--blue-dark);font-weight:700;min-height:20px}
 .back{border:0;background:transparent;color:var(--blue-dark);font-size:13px;text-decoration:underline;cursor:pointer;padding:7px 0}
 .smallprint{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:15px}
-@media(max-width:760px){
+@media(max-width:900px){
  header{position:relative}
  .nav{gap:12px}
  .menu-toggle{display:inline-flex;align-items:center;gap:6px}
@@ -122,7 +122,22 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:
 <div class="stat"><div class="big">24件</div><h3>生成AIの使用が確認された事案</h3><p>114件のうち、生成AIが使用されたと認められた件数。</p></div>
 </div>
 <p class="source">内訳の補足：画像加工アプリ2件、生成AI等の使用が疑われるものの特定できなかった事案88件。114件は被害者の総数でも、国内の被害全体の推計でもありません。</p>
-<p class="source">出典：警察庁「令和7年における少年非行及び子供の性被害の状況について」等。公表資料の対象・注記を確認したうえで掲載。</p>
+<div class="head" style="margin:34px 0 16px"><div class="eyebrow">LATEST REPORTED DATA</div><h2 style="font-size:23px">2026年上半期は、すでに123件</h2><p>2026年1〜6月に全国の警察が把握した事案は123件。前年同期の60件から倍増し、2025年の年間114件を半年で上回ったと報じられています。</p></div>
+<div class="stats">
+<div class="stat"><div class="big">123件</div><h3>2026年1〜6月の取扱事案</h3><p>前年同期の60件に対して約2.05倍。2025年の年間114件も上回っています。</p></div>
+<div class="stat"><div class="big">83件</div><h3>同級生・同じ学校の関係者</h3><p>2026年上半期の123件のうち、行為者が同級生・同じ学校の生徒だった事案。</p></div>
+</div>
+<p class="source">2026年上半期の内訳として、中学生79件・高校生38件・小学生3件・年齢不明3件が報じられています。出典：警察庁集計を報じたテレビ朝日ニュース（2026年8月3日）。</p>
+<div class="head" style="margin:36px 0 16px"><div class="eyebrow">SCENARIO ESTIMATES / NOT OFFICIAL FORECASTS</div><h2 style="font-size:23px">今後の件数はどうなる可能性があるか</h2><p>以下は公的機関の予測ではなく、2026年上半期の123件を基準にした単純なシナリオ計算です。実際の件数は、被害の発生状況、相談・通報、警察の把握方法などで変わります。</p></div>
+<div class="stats">
+<div class="stat"><div class="big">約200件</div><h3>2026年・抑制シナリオ</h3><p>下半期の件数が上半期より少なくなり、年間合計が約200件になる場合。</p></div>
+<div class="stat"><div class="big">約246件</div><h3>2026年・単純年換算</h3><p>上半期123件と同じペースが下半期も続く場合（123件×2）。</p></div>
+<div class="stat"><div class="big">約300件</div><h3>2027年・増加シナリオ</h3><p>2026年の年換算値から約2割増えると仮定した場合。</p></div>
+<div class="stat"><div class="big">約500件</div><h3>2027年・高位シナリオ</h3><p>2025年上半期60件から2026年上半期123件への約2倍の伸びが、翌年も繰り返されると仮定した上限寄りの試算。予測値ではありません。</p></div>
+</div>
+<p class="source">生成AI使用が確認された事案の将来件数は、2025年の24件という割合（約21%）が変わらないと仮定すると、年間約246件のケースで約52件となります。ただし、2026年上半期の公表値と2025年の内訳は分類方法が同一とは限らないため、これは参考計算にとどめます。2027年の約500件シナリオに同じ割合を当てはめると約105件ですが、特に不確実性が大きい数字です。</p>
+<div class="notice" style="margin-top:16px"><strong>数字の読み方：</strong>約200〜246件は2026年の条件付き試算、約300〜500件は2027年の仮定別シナリオです。500件は「大きく見せるための予測」ではなく、前年同期比の増加が再現した場合の高位ケースです。警察が把握した件数であり、実際の被害全体の人数・件数ではありません。</div>
+<p class="source">出典：警察庁「令和7年における少年非行及び子供の性被害の状況について」および2026年上半期の警察庁集計を報じたテレビ朝日ニュース（2026年8月3日）。</p>
 </div></section>
 
 <section id="scope"><div class="wrap">
@@ -163,7 +178,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:
 <button class="btn primary" id="start2">相談フローを試す</button>
 </div></div></section>
 </main>
-<footer><div class="wrap footer"><strong class="logo brand-lockup"><svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="手のひらで塔を支える仮シンボル"><path d="M17 25V12h4V8h6v4h4v13" fill="none" stroke="#287eae" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 25h20v5H14z" fill="#8fcdf0" stroke="#287eae" stroke-width="2"/><path d="M5 31c4-2 7-2 10 0l6 4h12l7-5c2-1 4 0 4 2 0 1-1 2-2 3l-8 7H18l-9-5c-3-2-5-3-4-6z" fill="#eaf6fc" stroke="#287eae" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 16h6M21 21h6" stroke="#287eae" stroke-width="1.6" stroke-linecap="round"/></svg><span style="color:var(--ink)">TA<span>CH</span>IE</span></strong><span>Prototype 0.3 / 相談フロー試作</span></div></footer>
+<footer><div class="wrap footer"><strong class="logo brand-lockup"><svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="手のひらで塔を支える仮シンボル"><path d="M17 25V12h4V8h6v4h4v13" fill="none" stroke="#287eae" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 25h20v5H14z" fill="#8fcdf0" stroke="#287eae" stroke-width="2"/><path d="M5 31c4-2 7-2 10 0l6 4h12l7-5c2-1 4 0 4 2 0 1-1 2-2 3l-8 7H18l-9-5c-3-2-5-3-4-6z" fill="#eaf6fc" stroke="#287eae" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 16h6M21 21h6" stroke="#287eae" stroke-width="1.6" stroke-linecap="round"/></svg><span style="color:var(--ink)">TA<span>CH</span>IE</span></strong><span>Prototype 0.5 / 相談フロー試作</span></div></footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="qtitle">
 <div class="dialog">
