@@ -78,6 +78,17 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:
 .result{font-size:13px;color:var(--blue-dark);font-weight:700;min-height:20px}
 .back{border:0;background:transparent;color:var(--blue-dark);font-size:13px;text-decoration:underline;cursor:pointer;padding:7px 0}
 .smallprint{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:15px}
+.conversation{display:flex;flex-direction:column;gap:10px;max-height:32vh;overflow:auto;padding:12px 4px;margin:12px 0;background:#f7fbfd;border:1px solid var(--line);border-radius:12px}
+.chat-message{max-width:88%;padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.chat-message.assistant{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;color:var(--ink)}
+.chat-message.user{align-self:flex-end;background:#e3f3fb;border:1px solid #c6e5f5;border-bottom-right-radius:4px;color:var(--blue-dark)}
+.chat-label{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:3px}
+.chat-message.user .chat-label{text-align:right}
+.dialog .desc{margin-bottom:8px}
+.choices{margin:12px 0}
+.choice{transition:background .15s,border-color .15s}
+.result{color:var(--ink);font-weight:400}
+@media(max-width:600px){.dialog{padding:17px}.conversation{max-height:29vh}.chat-message{max-width:94%}}
 @media(max-width:900px){
  header{position:relative}
  .nav{gap:12px}
@@ -199,7 +210,8 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:
 <div class="progress"><span id="progress"></span></div>
 <div id="chatContent">
 <h2 id="qtitle">何を優先して整理したいですか？</h2>
-<p class="desc">目的に合わせて、次に確認する内容が変わります。実際の相談情報は入力しないでください。</p>
+<p class="desc">回答に合わせて確認する内容を変えながら、状況を整理します。</p>
+<div class="conversation" id="conversation" aria-live="polite" aria-label="会話履歴"></div>
 <div class="choices" id="choices">
 <button class="choice" data-goal="削除">投稿された画像・動画の削除方法を知りたい</button>
 <button class="choice" data-goal="法的対応">法的な対応の選択肢を整理したい</button>
@@ -209,7 +221,7 @@ footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:
 <div class="result" id="result" aria-live="polite"></div>
 </div>
 <button class="back" id="back" style="display:none">← 最初の質問に戻る</button>
-<div class="smallprint">デモ画面です。回答を生成するAIや実際の相談受付には接続されていません。選択内容はこの画面内だけで処理され、送信・保存されません。画像・動画や個人情報は入力しないでください。</div>
+<div class="smallprint">試作デモです。現在は選択内容に応じた固定ロジックで動作し、生成AIや実際の相談受付には接続されていません。回答は送信・保存されません。氏名・学校名・SNSアカウント・画像・動画などは入力しないでください。</div>
 </div></div>
 
 <script>
@@ -217,7 +229,21 @@ const modal=document.getElementById('modal'), choices=document.getElementById('c
 const title=document.getElementById('qtitle'), result=document.getElementById('result');
 const progress=document.getElementById('progress'), back=document.getElementById('back');
 const intro=document.querySelector('#chatContent .desc');
+const conversation=document.getElementById('conversation');
 let answers={}, history=[], currentStep=0;
+function addMessage(role,message){
+ const bubble=document.createElement('div');bubble.className='chat-message '+role;
+ const label=document.createElement('span');label.className='chat-label';label.textContent=role==='assistant'?'TACHIE':'あなた';
+ const body=document.createElement('span');body.textContent=message;bubble.append(label,body);
+ conversation.appendChild(bubble);conversation.scrollTop=conversation.scrollHeight;
+}
+function transitionMessage(key){
+ if(key==='goal') return '分かりました。希望に沿って、必要な点から確認していきます。';
+ if(key==='kind') return 'その種類ですね。次に、現在どのような状態なのかを整理します。';
+ if(key==='status') return '状況を把握しました。安全面で急いで確認すべきことがないか、一点だけ確認します。';
+ if(key==='urgency') return 'ありがとうございます。最後に、希望に合わせてもう少しだけ確認します。';
+ return '回答を整理して、次に確認できることをまとめます。';
+}
 const steps=[
  {key:'goal',q:'まず、何を優先して知りたいですか？',opts:[['削除','投稿された画像・動画を削除したい'],['law','法律上の問題や対応を知りたい'],['organize','自分の状況を整理したい'],['support','専門家・相談窓口を探したい'],['unsure','何から相談すればよいか分からない']]},
  {key:'kind',q:'どのような画像・動画の問題に近いですか？',opts:[['ai','AIで生成・加工された画像や動画'],['real','実際の写真・動画の無断利用'],['impersonation','画像を使ったなりすまし・嫌がらせ'],['threat','画像・動画を使った脅迫や要求'],['unknown','まだ分からない・複数当てはまる']]},
@@ -237,13 +263,18 @@ function label(key,val){
  return (all[key]||{})[val]||val;
 }
 function renderStep(){
- const step=steps[currentStep];
- const data=step.key==='detail'?detailOptions():step;
- title.textContent=data.q; choices.innerHTML=''; result.textContent='';
- data.opts.forEach(([value,text])=>{const b=document.createElement('button');b.className='choice';b.type='button';b.textContent=text;b.onclick=()=>{answers[step.key]=value;history.push(currentStep);if(currentStep<steps.length-1){currentStep++;renderStep()}else showSummary()};choices.appendChild(b)});
+ const step=steps[currentStep],data=step.key==='detail'?detailOptions():step;
+ title.textContent='TACHIEとの対話';choices.innerHTML='';result.textContent='';
+ addMessage('assistant',data.q);
+ data.opts.forEach(([value,text])=>{
+  const b=document.createElement('button');b.className='choice';b.type='button';b.textContent=text;
+  b.onclick=()=>{answers[step.key]=value;addMessage('user',text);history.push(currentStep);
+   if(currentStep<steps.length-1){addMessage('assistant',transitionMessage(step.key));currentStep++;renderStep()}else showSummary()};
+  choices.appendChild(b);
+ });
  progress.style.width=Math.round((currentStep+1)/steps.length*100)+'%';
  back.style.display=currentStep===0?'none':'block';
- intro.textContent='回答は選択式です。個人情報や画像・動画は入力しないでください。答えにくい質問は「分からない」を選べます。';
+ intro.textContent='選択肢を選んで進めます。答えにくい質問は「分からない」を選べます。個人情報や画像・動画は入力しないでください。';
 }
 function showSummary(){
  const danger=answers.urgency==='danger'||answers.urgency==='ongoing';
@@ -255,7 +286,7 @@ function showSummary(){
  result.innerHTML=`<div class="notice" style="margin-top:14px"><strong>相談内容の整理（デモ）</strong><br>希望：${goal}<br>問題の種類：${kind}<br>現在の状態：${status}<br>安全面：${label('urgency',answers.urgency)}</div>${urgent}<h3 style="font-size:15px;margin:18px 0 5px">1. 状況について</h3><p style="font-size:13px;color:var(--muted);margin:0">選択内容からは「${kind}」に関する「${status}」の状況と整理できます。まだ確認できていない事実は、推測で埋めずに保留します。</p><h3 style="font-size:15px;margin:16px 0 5px">2. 法律・制度について</h3><p style="font-size:13px;color:var(--muted);margin:0">${legalText}個別の適用判断には具体的な事実の確認が必要です。</p><h3 style="font-size:15px;margin:16px 0 5px">3. 次に考えられる対応</h3><p style="font-size:13px;color:var(--muted);margin:0">${action}</p><p style="font-size:13px;color:var(--muted);margin:8px 0 0">性的な画像・動画をダウンロード、転送、再投稿しないでください。証拠の扱いに迷う場合は、専門窓口や警察に保存方法を確認してください。</p><h3 style="font-size:15px;margin:16px 0 5px">4. 相談先の候補</h3><p style="font-size:13px;color:var(--muted);margin:0">ネット上の投稿や削除方法は<a href="https://www.ihaho.jp/" target="_blank" rel="noopener">違法・有害情報相談センター</a>、人権侵害の相談は<a href="https://www.moj.go.jp/JINKEN/index_soudan.html" target="_blank" rel="noopener">法務省の人権相談</a>が候補です。緊急の危険がある場合は緊急通報を優先してください。</p><p style="font-size:11px;color:var(--muted);margin-top:14px">これは選択式デモによる一般的な整理で、実際のAI分析・法律判断・相談受付ではありません。回答の正確性や個別事案への適用を保証するものではありません。</p>`;
  title.textContent='選択内容を整理しました';progress.style.width='100%';back.style.display='block';back.textContent='← 最初からやり直す';
 }
-function reset(){answers={};history=[];currentStep=0;back.textContent='← 前の質問に戻る';renderStep()}
+function reset(){answers={};history=[];currentStep=0;conversation.innerHTML='';result.innerHTML='';back.textContent='← 前の質問に戻る';renderStep()}
 function open(){modal.classList.add('open');reset()}
 document.getElementById('start').onclick=open;document.getElementById('start2').onclick=open;
 document.getElementById('close').onclick=()=>modal.classList.remove('open');
