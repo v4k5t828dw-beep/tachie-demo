@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TACHIEは、画像・動画の無断加工、公開、拡散、なりすまし等の被害について、情報と対応の選択肢を整理する支援サービスを目指しています。">
+<title>TACHIE｜画像・動画に関する被害の情報と対応を整理する</title>
+<style>
+:root{
+ --blue:#8fcdf0;--blue-deep:#287eae;--blue-dark:#175b83;--blue-pale:#eaf6fc;
+ --ink:#193247;--muted:#5b7180;--paper:#f7fbfd;--white:#fff;--line:#d8e8f0;
+ --shadow:0 16px 40px rgba(31,91,128,.10)
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.75}
+a{color:var(--blue-dark)}button{font:inherit}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}
+header{height:74px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);display:flex;align-items:center}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.logo{font-size:24px;font-weight:850;letter-spacing:.16em;text-decoration:none;color:var(--ink)}
+.logo span{color:var(--blue-deep)}.brand-lockup{display:inline-flex;align-items:center;gap:9px}.brand-mark{width:34px;height:34px;flex:none}.footer .brand-mark{width:29px;height:29px}
+nav{display:flex;gap:24px;font-size:13px;color:var(--muted)}nav a{text-decoration:none}
+.hero{padding:82px 0 74px;background:linear-gradient(125deg,#f6fbfe 0%,#e3f3fb 100%)}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+.eyebrow{font-size:11px;letter-spacing:.17em;color:var(--blue-dark);font-weight:800}
+h1{font-size:clamp(34px,5vw,55px);line-height:1.27;margin:16px 0 20px;letter-spacing:.01em}
+.lead{font-size:16px;color:#496274;max-width:650px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 21px;border-radius:8px;border:1px solid var(--blue-deep);font-weight:750;font-size:14px;cursor:pointer;text-decoration:none}
+.primary{background:var(--blue-deep);color:#fff}.primary:hover{background:var(--blue-dark)}
+.secondary{background:#fff;color:var(--blue-dark)}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+.hero-card,.card,.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.hero-card{padding:25px}.hero-card h2{font-size:15px;margin:0 0 14px}
+.issue{display:flex;gap:11px;padding:11px 0;border-top:1px solid #edf3f6;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--blue-deep);margin-top:8px;flex:none}
+section{padding:72px 0}.head{max-width:720px;margin-bottom:30px}
+.head h2{font-size:clamp(25px,3vw,34px);line-height:1.35;margin:8px 0 10px}
+.head p{color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stat{padding:22px}.stat .big{font-size:43px;line-height:1.2;font-weight:850;color:var(--blue-dark)}
+.stat h3{font-size:15px;margin:8px 0 4px}.stat p{font-size:13px;color:var(--muted);margin:0}
+.source{font-size:12px;color:var(--muted);margin-top:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{padding:21px;box-shadow:none}.num{font-size:11px;color:var(--blue-dark);font-weight:850;letter-spacing:.13em}
+.card h3{font-size:17px;margin:7px 0}.card p{font-size:13px;color:var(--muted);margin:0}
+.soft{background:var(--blue-pale)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:rgba(255,255,255,.8);border-top:3px solid var(--blue);padding:17px;border-radius:0 0 10px 10px}
+.step b{font-size:11px;color:var(--blue-dark)}.step h3{font-size:16px;margin:7px 0}.step p{font-size:13px;color:var(--muted);margin:0}
+.notice{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue-deep);padding:17px 19px;border-radius:8px;font-size:13px;color:#4e6473}
+.sources{display:grid;gap:12px}.source-item{padding:16px 18px;border:1px solid var(--line);background:#fff;border-radius:10px}
+.source-item strong{display:block;font-size:14px}.source-item p{font-size:12px;color:var(--muted);margin:3px 0 6px}.source-item a{font-size:12px}
+.faq{border-top:1px solid var(--line)}details{border-bottom:1px solid var(--line);padding:16px 2px}summary{font-weight:700;cursor:pointer}details p{font-size:13px;color:var(--muted);max-width:850px}
+.cta{background:#dff1fa;border:1px solid #c6e5f5;border-radius:15px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.cta h2{font-size:25px;margin:0 0 6px}.cta p{font-size:13px;color:var(--muted);margin:0}
+footer{padding:28px 0 40px;color:var(--muted);font-size:12px}.footer{border-top:1px solid var(--line);padding-top:20px;display:flex;justify-content:space-between}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,43,61,.5);z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}.dialog{width:min(590px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.dialog-top{display:flex;justify-content:space-between;align-items:center}
+.close{border:0;background:var(--blue-pale);border-radius:50%;width:35px;height:35px;cursor:pointer;font-size:20px}
+.dialog h2{font-size:21px;line-height:1.4;margin:13px 0 6px}.dialog .desc{font-size:13px;color:var(--muted);margin:0}
+.choices{display:grid;gap:9px;margin:18px 0}.choice{padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left;cursor:pointer;font-size:13px}
+.choice:hover,.choice:focus{border-color:var(--blue-deep);background:var(--blue-pale)}
+.progress{height:5px;background:#eaf0f3;border-radius:9px;margin:16px 0}.progress span{display:block;height:100%;width:33%;background:var(--blue);border-radius:9px;transition:width .2s}
+.result{font-size:13px;color:var(--blue-dark);font-weight:700;min-height:20px}
+.back{border:0;background:transparent;color:var(--blue-dark);font-size:13px;text-decoration:underline;cursor:pointer;padding:7px 0}
+.smallprint{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:15px}
+@media(max-width:760px){nav{display:none}.hero{padding:56px 0}.hero-grid{grid-template-columns:1fr;gap:25px}.cards,.steps,.stats{grid-template-columns:1fr}section{padding:55px 0}.cta{display:block;padding:27px}.cta .btn{margin-top:17px}.footer{display:block}.footer span{display:block;margin-top:7px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo brand-lockup" href="#"><svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="手のひらで塔を支える仮シンボル"><path d="M17 25V12h4V8h6v4h4v13" fill="none" stroke="#287eae" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 25h20v5H14z" fill="#8fcdf0" stroke="#287eae" stroke-width="2"/><path d="M5 31c4-2 7-2 10 0l6 4h12l7-5c2-1 4 0 4 2 0 1-1 2-2 3l-8 7H18l-9-5c-3-2-5-3-4-6z" fill="#eaf6fc" stroke="#287eae" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 16h6M21 21h6" stroke="#287eae" stroke-width="1.6" stroke-linecap="round"/></svg><span style="color:var(--ink)">TA<span>CH</span>IE</span></a>
+<nav><a href="#scope">対象となる被害</a><a href="#data">公的データ</a><a href="#flow">相談の流れ</a><a href="#sources">根拠・相談先</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap hero-grid">
+<div>
+<div class="eyebrow">INFORMATION &amp; RESPONSE SUPPORT</div>
+<h1>画像・動画に関する被害を、<br>整理し、次の対応へ。</h1>
+<p class="lead">無断での画像加工・公開・拡散、AIによる偽画像や偽動画、なりすまし、画像を使った脅迫。TACHIEは、状況を整理し、対応方法や相談先を確認するための支援サービスを目指しています。</p>
+<div class="actions"><button class="btn primary" id="start">相談フローを試す</button><a class="btn secondary" href="#scope">対象となる被害を見る</a></div>
+<p class="note">開発中の試作版です。入力内容は送信・保存されません。</p>
+</div>
+<aside class="hero-card"><h2>対象としている相談テーマ</h2>
+<div class="issue"><span class="dot"></span><span>本人の同意なく作成・加工された画像や動画</span></div>
+<div class="issue"><span class="dot"></span><span>実際の写真・動画の無断投稿や拡散</span></div>
+<div class="issue"><span class="dot"></span><span>画像を利用したなりすまし・嫌がらせ</span></div>
+<div class="issue"><span class="dot"></span><span>画像・動画を利用した脅迫や要求</span></div></aside>
+</div></section>
+
+<section id="data"><div class="wrap">
+<div class="head"><div class="eyebrow">PUBLIC DATA</div><h2>公的資料から見える状況</h2>
+<p>警察庁が公表した2025年の取扱事案。対象と集計方法を明示し、数字を実態全体と混同しない形で掲載します。</p></div>
+<div class="stats">
+<div class="stat"><div class="big">114件</div><h3>警察が把握した取扱事案</h3><p>18歳未満の児童の画像を、生成AI等により性的に加工して悪用した事案。相談・被害申告時に被害者等が20歳未満のもの。</p></div>
+<div class="stat"><div class="big">24件</div><h3>生成AIの使用が確認された事案</h3><p>114件のうち、生成AIが使用されたと認められた件数。</p></div>
+</div>
+<p class="source">内訳の補足：画像加工アプリ2件、生成AI等の使用が疑われるものの特定できなかった事案88件。114件は被害者の総数でも、国内の被害全体の推計でもありません。</p>
+<p class="source">出典：警察庁「令和7年における少年非行及び子供の性被害の状況について」等。公表資料の対象・注記を確認したうえで掲載。</p>
+</div></section>
+
+<section id="scope"><div class="wrap">
+<div class="head"><div class="eyebrow">SCOPE</div><h2>対象となる被害</h2><p>AI生成か実在画像かを問わず、画像・動画の無断利用に関する問題を対象として設計しています。</p></div>
+<div class="cards">
+<article class="card"><div class="num">01 / AI &amp; EDITING</div><h3>AI生成・加工</h3><p>本人の同意なく、顔や姿を使った偽画像・偽動画などが作成された。</p></article>
+<article class="card"><div class="num">02 / SHARING</div><h3>無断公開・拡散</h3><p>実際の写真や動画が、本人の同意なくSNSやウェブサイト等に投稿・共有された。</p></article>
+<article class="card"><div class="num">03 / MISUSE</div><h3>なりすまし・脅迫</h3><p>画像を使った偽アカウント、嫌がらせ、脅しや不当な要求を受けている。</p></article>
+</div></div></section>
+
+<section class="soft" id="flow"><div class="wrap">
+<div class="head"><div class="eyebrow">CONSULTATION FLOW</div><h2>目的に応じて、確認する内容を変える。</h2><p>最初に希望する対応を確認し、その目的に必要な質問だけを行う設計です。</p></div>
+<div class="steps">
+<div class="step"><b>STEP 01</b><h3>目的を確認</h3><p>削除、法的対応、状況整理、専門機関への相談など、優先したいことを確認。</p></div>
+<div class="step"><b>STEP 02</b><h3>必要な事実を整理</h3><p>既に話した内容を繰り返し尋ねず、判断に必要な点だけを確認。</p></div>
+<div class="step"><b>STEP 03</b><h3>選択肢と根拠を提示</h3><p>対応の選択肢、注意点、関連制度、公的情報、専門家に確認すべき点を整理。</p></div>
+</div></div></section>
+
+<section id="sources"><div class="wrap">
+<div class="head"><div class="eyebrow">SOURCES &amp; SUPPORT</div><h2>根拠資料・公的な相談先</h2><p>以下は情報を確認するための公的資料・窓口です。窓口ごとに対応範囲が異なります。</p></div>
+<div class="sources">
+<div class="source-item"><strong>警察庁｜児童の画像を生成AI等により性的に加工し悪用した事案</strong><p>統計の対象・件数・内訳を確認できます。</p><a href="https://www.npa.go.jp/publications/statistics/safetylife/pdf_r7_syonenkohosiryo.pdf" target="_blank" rel="noopener">警察庁の公表資料を確認</a></div>
+<div class="source-item"><strong>法務省｜肖像、声等の無断利用による民事責任に関する報告書</strong><p>肖像等をみだりに利用されない権利、損害賠償、差止め、不正競争防止法などの論点を整理した資料です。個別事案の結論を一律に示すものではありません。</p><a href="https://www.moj.go.jp/MINJI/minji05_00778" target="_blank" rel="noopener">法務省の報告書案内を確認</a></div>
+<div class="source-item"><strong>違法・有害情報相談センター（総務省委託事業）</strong><p>ネット上の違法・有害情報について、削除方法や発信者特定方法などの助言を行います。削除請求を本人に代わって行う機関ではありません。</p><a href="https://www.ihaho.jp/" target="_blank" rel="noopener">公式サイトを確認</a></div>
+<div class="source-item"><strong>法務省｜インターネット人権相談</strong><p>ネット上の人権侵害などを相談できます。事案に応じて削除依頼の助言や、法務局からプロバイダ等への削除要請を行う場合があります。必ず削除されるわけではありません。</p><a href="https://www.moj.go.jp/JINKEN/index_soudan.html" target="_blank" rel="noopener">相談窓口を確認</a></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="head"><div class="eyebrow">SAFETY</div><h2>情報の取り扱いについて</h2></div>
+<div class="notice"><strong>この試作版では、実際の相談受付・AIによる法律判断は行っていません。</strong><br>
+氏名・学校名・SNSアカウントなどの個人情報や、画像・動画ファイルを入力しないでください。特に性的な画像・動画は、未成年者に関するものを含め、アップロード・転送・共有しないでください。証拠の扱いに迷う場合は、専門機関や警察等に確認してください。</div>
+<p class="source">TACHIEは現段階では法律事務所・公的機関・緊急窓口ではありません。AIによる情報整理は、弁護士等による個別の法的判断や緊急時の支援に代わるものではありません。</p>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap"><div class="cta">
+<div><h2>まず、状況と目的を整理する。</h2><p>相談フローの試作を体験できます。選択内容は送信・保存されません。</p></div>
+<button class="btn primary" id="start2">相談フローを試す</button>
+</div></div></section>
+</main>
+<footer><div class="wrap footer"><strong class="logo brand-lockup"><svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="手のひらで塔を支える仮シンボル"><path d="M17 25V12h4V8h6v4h4v13" fill="none" stroke="#287eae" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 25h20v5H14z" fill="#8fcdf0" stroke="#287eae" stroke-width="2"/><path d="M5 31c4-2 7-2 10 0l6 4h12l7-5c2-1 4 0 4 2 0 1-1 2-2 3l-8 7H18l-9-5c-3-2-5-3-4-6z" fill="#eaf6fc" stroke="#287eae" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 16h6M21 21h6" stroke="#287eae" stroke-width="1.6" stroke-linecap="round"/></svg><span style="color:var(--ink)">TA<span>CH</span>IE</span></strong><span>Prototype 0.3 / 相談フロー試作</span></div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="qtitle">
+<div class="dialog">
+<div class="dialog-top"><span class="eyebrow">TACHIE / CONSULTATION DEMO</span><button class="close" id="close" aria-label="閉じる">×</button></div>
+<div class="progress"><span id="progress"></span></div>
+<div id="chatContent">
+<h2 id="qtitle">何を優先して整理したいですか？</h2>
+<p class="desc">目的に合わせて、次に確認する内容が変わります。実際の相談情報は入力しないでください。</p>
+<div class="choices" id="choices">
+<button class="choice" data-goal="削除">投稿された画像・動画の削除方法を知りたい</button>
+<button class="choice" data-goal="法的対応">法的な対応の選択肢を整理したい</button>
+<button class="choice" data-goal="状況整理">自分の状況がどのような問題に当たるか確認したい</button>
+<button class="choice" data-goal="専門家">専門機関・弁護士などの相談先を探したい</button>
+</div>
+<div class="result" id="result" aria-live="polite"></div>
+</div>
+<button class="back" id="back" style="display:none">← 最初の質問に戻る</button>
+<div class="smallprint">デモ画面です。回答を生成するAIや実際の相談受付には接続されていません。選択内容はこの画面内だけで処理され、送信・保存されません。画像・動画や個人情報は入力しないでください。</div>
+</div></div>
+
+<script>
+const modal=document.getElementById('modal'), choices=document.getElementById('choices');
+const title=document.getElementById('qtitle'), result=document.getElementById('result');
+const progress=document.getElementById('progress'), back=document.getElementById('back');
+const intro=document.querySelector('#chatContent .desc');
+let answers={}, history=[], currentStep=0;
+const steps=[
+ {key:'goal',q:'まず、何を優先して知りたいですか？',opts:[['削除','投稿された画像・動画を削除したい'],['law','法律上の問題や対応を知りたい'],['organize','自分の状況を整理したい'],['support','専門家・相談窓口を探したい'],['unsure','何から相談すればよいか分からない']]},
+ {key:'kind',q:'どのような画像・動画の問題に近いですか？',opts:[['ai','AIで生成・加工された画像や動画'],['real','実際の写真・動画の無断利用'],['impersonation','画像を使ったなりすまし・嫌がらせ'],['threat','画像・動画を使った脅迫や要求'],['unknown','まだ分からない・複数当てはまる']]},
+ {key:'status',q:'現在、どのような状態ですか？',opts:[['posted','SNSやウェブサイトに投稿されている'],['shared','特定の人に送られた・共有された'],['threatened','投稿をほのめかす脅しや要求を受けている'],['suspected','作成・投稿された可能性があるが確認できていない'],['unknown','状況をまだ把握できていない']]},
+ {key:'urgency',q:'今すぐの安全について、当てはまるものはありますか？',opts:[['danger','差し迫った危険を感じる・相手が近くにいる'],['ongoing','脅しや要求が続いている'],['not_now','今すぐの危険はない'],['unsure','判断できない']]},
+ {key:'detail',q:'もう一つだけ、希望に合わせて確認します。',opts:[]}
+];
+function detailOptions(){
+ const g=answers.goal;
+ if(g==='削除') return {q:'投稿先について、分かる範囲で選んでください。',opts:[['sns','SNS・動画共有サービス'],['site','ウェブサイト・掲示板'],['multiple','複数の場所'],['unknown','投稿先が分からない']]};
+ if(g==='law') return {q:'関係する行為として、近いものを選んでください。',opts:[['created','作成・加工された'],['posted','投稿・公開された'],['spread','転載・拡散された'],['threat','脅迫・要求に使われた'],['unknown','複数・分からない']]};
+ if(g==='support') return {q:'どのような支援を優先したいですか？',opts:[['removal','削除方法についての助言'],['rights','人権侵害についての相談'],['legal','弁護士など法律の専門家'],['police','警察への相談'],['unknown','適切な窓口を一緒に整理したい']]};
+ return {q:'今、特に困っていることに近いものを選んでください。',opts:[['remove','投稿を止めたい・削除したい'],['spread','これ以上広がらないか不安'],['legal','法律上どう考えられるか知りたい'],['contact','誰に相談すればよいか知りたい'],['unknown','まだ言葉にできない・複数ある']]};
+}
+function label(key,val){
+ const all={goal:{削除:'投稿された画像・動画を削除したい',law:'法律上の問題や対応を知りたい',organize:'自分の状況を整理したい',support:'専門家・相談窓口を探したい',unsure:'何から相談すればよいか分からない'},kind:{ai:'AI生成・加工',real:'実際の写真・動画の無断利用',impersonation:'なりすまし・嫌がらせ',threat:'脅迫・要求',unknown:'不明・複数'},status:{posted:'ネット上に投稿',shared:'特定の人に共有',threatened:'脅しや要求がある',suspected:'作成・投稿の可能性',unknown:'状況不明'},urgency:{danger:'差し迫った危険',ongoing:'脅しや要求が続いている',not_now:'今すぐの危険はない',unsure:'判断できない'},detail:{sns:'SNS等',site:'ウェブサイト・掲示板',multiple:'複数の場所',unknown:'投稿先不明',created:'作成・加工',posted:'投稿・公開',spread:'転載・拡散',threat:'脅迫・要求',removal:'削除方法',rights:'人権相談',legal:'法律相談',police:'警察相談',remove:'削除',contact:'相談先',unsure:'不明・複数'}};
+ return (all[key]||{})[val]||val;
+}
+function renderStep(){
+ const step=steps[currentStep];
+ const data=step.key==='detail'?detailOptions():step;
+ title.textContent=data.q; choices.innerHTML=''; result.textContent='';
+ data.opts.forEach(([value,text])=>{const b=document.createElement('button');b.className='choice';b.type='button';b.textContent=text;b.onclick=()=>{answers[step.key]=value;history.push(currentStep);if(currentStep<steps.length-1){currentStep++;renderStep()}else showSummary()};choices.appendChild(b)});
+ progress.style.width=Math.round((currentStep+1)/steps.length*100)+'%';
+ back.style.display=currentStep===0?'none':'block';
+ intro.textContent='回答は選択式です。個人情報や画像・動画は入力しないでください。答えにくい質問は「分からない」を選べます。';
+}
+function showSummary(){
+ const danger=answers.urgency==='danger'||answers.urgency==='ongoing';
+ const kind=label('kind',answers.kind), status=label('status',answers.status), goal=label('goal',answers.goal);
+ const legalText=answers.kind==='ai'?'AI生成・加工画像でも、作成・公開・拡散の態様や内容によって、権利侵害等が問題になる可能性があります。AIであることだけで法律上の結論は決まりません。':answers.kind==='real'?'実際の写真・動画の無断利用では、肖像・プライバシー等の権利や、内容・投稿態様に応じた法的問題が考えられます。':'画像の種類だけでは判断できません。作成・投稿・拡散・脅迫などの行為と具体的な内容を分けて確認する必要があります。';
+ const action=answers.goal==='削除'?'投稿先サービスの公式通報・削除申請の手順を確認する。投稿URL、アカウント名、確認日時など、画像そのものを複製せずに分かる範囲の情報を整理する。':answers.goal==='law'?'作成者・投稿者・拡散者の行為を分け、内容や経緯を整理したうえで弁護士等に個別の判断を確認する。':'まず安全を優先し、投稿先・行為・時期など、分かる範囲の事実と不明点を分けて整理する。';
+ const urgent=danger?'<div class="notice" style="margin:12px 0"><strong>安全を優先してください。</strong><br>'+(answers.urgency==='danger'?'差し迫った危険がある場合は、安全な場所に移動し、日本では警察の緊急通報110番や、信頼できる大人・身近な支援者に助けを求めてください。':'脅しや要求が続いている場合、一人で対応・交渉せず、信頼できる大人や警察・専門窓口に早めに相談してください。')+'</div>':'';
+ choices.innerHTML='';
+ result.innerHTML=`<div class="notice" style="margin-top:14px"><strong>相談内容の整理（デモ）</strong><br>希望：${goal}<br>問題の種類：${kind}<br>現在の状態：${status}<br>安全面：${label('urgency',answers.urgency)}</div>${urgent}<h3 style="font-size:15px;margin:18px 0 5px">1. 状況について</h3><p style="font-size:13px;color:var(--muted);margin:0">選択内容からは「${kind}」に関する「${status}」の状況と整理できます。まだ確認できていない事実は、推測で埋めずに保留します。</p><h3 style="font-size:15px;margin:16px 0 5px">2. 法律・制度について</h3><p style="font-size:13px;color:var(--muted);margin:0">${legalText}個別の適用判断には具体的な事実の確認が必要です。</p><h3 style="font-size:15px;margin:16px 0 5px">3. 次に考えられる対応</h3><p style="font-size:13px;color:var(--muted);margin:0">${action}</p><p style="font-size:13px;color:var(--muted);margin:8px 0 0">性的な画像・動画をダウンロード、転送、再投稿しないでください。証拠の扱いに迷う場合は、専門窓口や警察に保存方法を確認してください。</p><h3 style="font-size:15px;margin:16px 0 5px">4. 相談先の候補</h3><p style="font-size:13px;color:var(--muted);margin:0">ネット上の投稿や削除方法は<a href="https://www.ihaho.jp/" target="_blank" rel="noopener">違法・有害情報相談センター</a>、人権侵害の相談は<a href="https://www.moj.go.jp/JINKEN/index_soudan.html" target="_blank" rel="noopener">法務省の人権相談</a>が候補です。緊急の危険がある場合は緊急通報を優先してください。</p><p style="font-size:11px;color:var(--muted);margin-top:14px">これは選択式デモによる一般的な整理で、実際のAI分析・法律判断・相談受付ではありません。回答の正確性や個別事案への適用を保証するものではありません。</p>`;
+ title.textContent='選択内容を整理しました';progress.style.width='100%';back.style.display='block';back.textContent='← 最初からやり直す';
+}
+function reset(){answers={};history=[];currentStep=0;back.textContent='← 前の質問に戻る';renderStep()}
+function open(){modal.classList.add('open');reset()}
+document.getElementById('start').onclick=open;document.getElementById('start2').onclick=open;
+document.getElementById('close').onclick=()=>modal.classList.remove('open');
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});
+back.onclick=()=>{if(currentStep===0||title.textContent==='選択内容を整理しました'){reset();return}currentStep=Math.max(0,currentStep-1);delete answers[steps[currentStep].key];renderStep()};
+reset();
+</script>
+</body></html>
