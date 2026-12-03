@@ -428,7 +428,40 @@ reset();
     return '確認できた内容：'+category+'／公開状態：'+visibility+'／削除申請：'+deletion+'／投稿先：'+(f.platform==='unknown'?'不明':(f.platform||'未確認'))+'。\n\n'+next;
   }
 
-  send.addEventListener('click',function(){
+  async function generateReply(){
+    if(!engine)return null;
+    const systemPrompt=[
+      'あなたはTACHIEの相談整理アシスタントです。日本語で自然に、落ち着いて、短く返答してください。',
+      '目的は相談者の状況整理と安全な次の一歩の案内です。カウンセラーのふりをせず、事実と不明点を分けてください。',
+      '会話の流れを読み、すでに答えた質問を繰り返さないでください。短い返事、誤字、怒った言い方、挨拶にも自然に対応してください。',
+      '情報が足りないときは、一度に質問を一つだけしてください。選択肢を強制せず、分からないという回答を受け入れてください。',
+      '性的な画像・動画、特に未成年に関する画像・動画を送るよう求めてはいけません。画像の再投稿、転送、保存を促してはいけません。氏名、住所、アカウント名、URLなど個人特定情報を求めないでください。',
+      '脅迫や差し迫った危険が示された場合は、やりとりや支払いを急がせず、安全な場所と信頼できる大人・公的窓口への相談を優先してください。',
+      '法律の適用や削除可能性を断定しないでください。根拠のない法律名、統計、相談先、URLを作らないでください。確証がなければ確認が必要と伝えてください。',
+      '回答は原則2〜5文。挨拶には挨拶で返し、すぐに質問攻めにしないでください。'
+    ].join(' ');
+    const state='現在整理できている情報: '+JSON.stringify({
+      category:caseState.category,
+      visibility:caseState.visibility,
+      deletion:caseState.deletion,
+      platform:caseState.platform,
+      threat:caseState.threat
+    });
+    const messages=[
+      {role:'system',content:systemPrompt+' '+state},
+      ...history.slice(-10).map(item=>({role:item.role,content:item.content}))
+    ];
+    const result=await engine.chat.completions.create({
+      messages,
+      temperature:0.35,
+      max_tokens:220
+    });
+    const answer=result&&result.choices&&result.choices[0]&&result.choices[0].message
+      ?result.choices[0].message.content:'';
+    return typeof answer==='string'&&answer.trim()?answer.trim():null;
+  }
+
+  send.addEventListener('click',async function(){
     const value=input.value.trim();
     if(!value)return;
     message(value,'user');
@@ -436,10 +469,20 @@ reset();
     input.value='';
     send.disabled=true;
     try{
-      const answer=ruleEngine(value);
+      let answer=null;
+      if(engine){
+        try{
+          setStatus('ローカルAIが返答を考えています…');
+          answer=await generateReply();
+        }catch(modelError){
+          setStatus('AIの応答に失敗したため、相談整理モードに切り替えました。');
+        }
+      }
+      if(!answer)answer=ruleEngine(value);
       message(answer,'ai');
       history.push({role:'assistant',content:answer});
-      setStatus(engine?'TACHIEの相談整理機能が動作中（ローカルモデル準備済み）':'TACHIEの相談整理機能が動作中');
+      if(engine&&answer)setStatus('ローカルAIで応答中。状況の整理はTACHIEのルールも併用しています。');
+      else setStatus('相談整理モード：自由な文章の理解には「AIを読み込む」が必要です。');
     }catch(error){
       const detail=error&&error.message?error.message:String(error);
       message('処理中にエラーが発生しました。ページを再読み込みしてください。','ai');
