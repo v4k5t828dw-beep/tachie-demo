@@ -395,6 +395,7 @@ reset();
     else if(/LINE|ライン/.test(value))caseState.platform='LINE';
     else if(/YouTube|ユーチューブ/.test(value))caseState.platform='YouTube';
     else if(/Twitter|ツイッター|Xで/.test(value))caseState.platform='X';
+    else if(/投稿先のサービス名だけ教えて/.test(previous)&&/^(分からない|不明|知らない|把握していない)[。！! ]*$/.test(value))caseState.platform='unknown';
     return {...caseState};
   }
 
@@ -411,13 +412,15 @@ reset();
       next='投稿先サービスへの削除・通報申請は行いましたか？「申請した」「まだ」「分からない」で教えてください。';
     }else if(!f.platform){
       next='投稿先のサービス名だけ教えてください。アカウント名やURLは入力しないでください。';
+    }else if(f.platform==='unknown'){
+      next='投稿先が分からなくても進められます。画像や動画そのものは送らず、安全な範囲で状況を整理し、公的な相談先を確認できます。';
     }else{
       next='ここまでの情報を整理しました。次は投稿先の公式削除窓口や公的な相談先を確認できます。';
     }
     const category={ai_image:'AI生成・加工画像',image:'画像・動画の無断利用',impersonation:'なりすまし'}[f.category]||'未確認';
     const visibility={online:'現在も公開中',removed:'削除・非公開',unknown:'不明'}[f.visibility]||'未確認';
     const deletion={done:'申請済み',not_done:'未申請',unknown:'不明'}[f.deletion]||'未確認';
-    return '確認できた内容：'+category+'／公開状態：'+visibility+'／削除申請：'+deletion+'／投稿先：'+(f.platform||'未確認')+'。\n\n'+next;
+    return '確認できた内容：'+category+'／公開状態：'+visibility+'／削除申請：'+deletion+'／投稿先：'+(f.platform==='unknown'?'不明':(f.platform||'未確認'))+'。\n\n'+next;
   }
 
   send.addEventListener('click',function(){
