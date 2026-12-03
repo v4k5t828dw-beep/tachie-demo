@@ -386,6 +386,7 @@ reset();
     if(/なりすまし|偽アカウント|偽アカ/.test(value))caseState.category='impersonation';
     else if(/AIで|AI生成|AI加工|ディープフェイク/.test(value))caseState.category='ai_image';
     else if(/無断|勝手に|加工|公開|拡散|顔写真|画像|動画/.test(value))caseState.category='image';
+    else if(/問題の種類|どれに近い/.test(previous)&&/^(不明|分からない|わからない|知らない|判断できない|複数)[。！! ]*$/.test(value))caseState.category='unknown';
     if(/現在も公開|今も公開|投稿されている|公開されている|まだ見られる/.test(value))caseState.visibility='online';
     else if(/削除された|見られない|非公開になった/.test(value))caseState.visibility='removed';
     if(/削除申請.*(した|済み)|通報.*(した|済み)|申請済み/.test(value))caseState.deletion='done';
@@ -401,11 +402,15 @@ reset();
 
   function ruleEngine(text){
     const f=extractFacts(text);
+    const value=text.trim();
+    if(/^(こんにちは|こんちは|おはよう|こんばんは|やあ|もしもし|おい|ねえ|ちょっと)[。！! ー〜]*$/i.test(value)){
+      return 'こんにちは。短い言葉でも大丈夫です。何があったか、分かる範囲で教えてください。うまく説明できなくても構いません。画像・動画や個人情報は送らないでください。';
+    }
     let next='';
     if(f.threat===true){
       next='脅しや要求がある場合は、返信や支払いを急がず、信頼できる大人と公的な相談先に相談してください。今すぐ身の危険がありますか？';
     }else if(!f.category){
-      next='問題の種類を確認します。AI生成・加工画像、実際の写真の無断利用、なりすましのうち、どれに近いですか？';
+      next='選択肢から選ばなくても大丈夫です。何が起きたか、分かる範囲で一言で教えてください。個人情報や画像・動画は送らないでください。';
     }else if(!f.visibility){
       next='その画像や投稿は、現在も他の人が見られる状態ですか？「見られる」「削除された」「分からない」で教えてください。';
     }else if(!f.deletion){
@@ -417,7 +422,7 @@ reset();
     }else{
       next='ここまでの情報を整理しました。次は投稿先の公式削除窓口や公的な相談先を確認できます。';
     }
-    const category={ai_image:'AI生成・加工画像',image:'画像・動画の無断利用',impersonation:'なりすまし'}[f.category]||'未確認';
+    const category={ai_image:'AI生成・加工画像',image:'画像・動画の無断利用',impersonation:'なりすまし',unknown:'不明'}[f.category]||'未確認';
     const visibility={online:'現在も公開中',removed:'削除・非公開',unknown:'不明'}[f.visibility]||'未確認';
     const deletion={done:'申請済み',not_done:'未申請',unknown:'不明'}[f.deletion]||'未確認';
     return '確認できた内容：'+category+'／公開状態：'+visibility+'／削除申請：'+deletion+'／投稿先：'+(f.platform==='unknown'?'不明':(f.platform||'未確認'))+'。\n\n'+next;
