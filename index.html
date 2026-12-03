@@ -368,7 +368,7 @@ reset();
           setStatus(detail);
         }
       });
-      setStatus('AI準備完了：Qwen2.5 0.5B');
+      setStatus('ローカルモデル準備完了：分類・次の質問はTACHIE側で制御');
       loadButton.textContent='AI読み込み済み';
     }catch(error){
       engine=null;
@@ -381,51 +381,45 @@ reset();
     }
   });
 
-  function classify(text){
-    if(/脅迫|脅す|金銭を要求|お金を要求/.test(text))return 'threat';
-    if(/なりすまし|偽アカウント|偽アカ/.test(text))return 'impersonation';
-    if(/無断|勝手に|加工|公開|拡散|顔写真|画像|動画/.test(text))return 'image';
-    return 'other';
+  // TACHIE側で相談内容を分類し、未確認の項目に応じて次の質問を決める。
+  const caseState={category:null,visibility:null,deletion:null,platform:null,threat:null};
+  function extractFacts(text){
+    if(/脅迫|脅す|金銭を要求|お金を要求|要求している/.test(text)) caseState.threat=true;
+    else if(/脅迫はない|脅されていない|要求はない/.test(text)) caseState.threat=false;
+    if(/なりすまし|偽アカウント|偽アカ/.test(text)) caseState.category='impersonation';
+    else if(/AIで|AI生成|AI加工|ディープフェイク/.test(text)) caseState.category='ai_image';
+    else if(/無断|勝手に|加工|公開|拡散|顔写真|画像|動画/.test(text)) caseState.category='image';
+    if(/まだ見られる|現在も公開|今も公開|投稿されている|公開されている/.test(text)) caseState.visibility='online';
+    else if(/削除された|見られない|非公開になった|消えている/.test(text)) caseState.visibility='removed';
+    if(/削除申請.*(した|済み)|通報.*(した|済み)|申請済み/.test(text)) caseState.deletion='done';
+    else if(/削除申請.*まだ|まだ.*削除申請|通報.*まだ|申請していない/.test(text)) caseState.deletion='not_done';
+    if(/Instagram|インスタ/.test(text)) caseState.platform='Instagram';
+    else if(/TikTok|ティックトック/.test(text)) caseState.platform='TikTok';
+    else if(/LINE|ライン/.test(text)) caseState.platform='LINE';
+    else if(/YouTube|ユーチューブ/.test(text)) caseState.platform='YouTube';
+    else if(/Twitter|ツイッター|Xで/.test(text)) caseState.platform='X';
+    return {...caseState};
   }
-
-  function fallback(text){
-    if(history.length===1){
-      const category=classify(text);
-      if(category==='image')return '状況を整理します。その画像や動画は、現在も他の人が見られる状態ですか？画像やURLは送らず、「はい」「いいえ」「わからない」のいずれかで教えてください。';
-      if(category==='impersonation')return '確認します。そのアカウントは、現在も公開・利用されているようですか？アカウント名やURLは入力しないでください。';
-      if(category==='threat')return 'まず安全を確認します。今すぐ身の危険を感じていますか？差し迫った危険があれば、近くの信頼できる大人や緊急窓口に助けを求めてください。';
-      return '状況をもう少し把握したいです。困っているのは、画像・動画、なりすまし、脅迫、その他のどれに近いですか？';
-    }
-    return '教えてくれてありがとう。次に、投稿先サービスへの削除・通報申請は行いましたか？まだの場合も、そのまま教えてください。個人情報や画像は送らないでください。';
+  function ruleEngine(text){
+    const f=extractFacts(text);
+    let next='';
+    if(f.threat===true) next='脅しや要求があることを確認しました。今すぐ身の危険を感じていますか？差し迫った危険があれば、安全な場所への移動と近くの信頼できる大人・警察への連絡を優先してください。';
+    else if(!f.category) next='問題の種類を確認します。AI生成・加工画像、実際の写真の無断利用、なりすまし、脅しのうち、どれに近いですか？';
+    else if(!f.visibility) next='その画像や投稿は、現在も他の人が見られる状態ですか？「見られる」「削除された」「分からない」で教えてください。';
+    else if(!f.deletion) next='投稿先サービスへの削除・通報申請は行いましたか？「申請した」「まだ」「分からない」で教えてください。';
+    else if(!f.platform) next='投稿先のサービス名だけ教えてください。アカウント名やURLは入力しないでください。';
+    else next='ここまでの情報を整理しました。次は投稿先の公式削除窓口や公的な相談先を確認できます。';
+    const category={ai_image:'AI生成・加工画像',image:'画像・動画の無断利用',impersonation:'なりすまし'}[f.category]||'未確認';
+    const visibility={online:'現在も公開中',removed:'削除・非公開'}[f.visibility]||'未確認';
+    const deletion={done:'申請済み',not_done:'未申請'}[f.deletion]||'未確認';
+    return '確認できた内容：'+category+'／公開状態：'+visibility+'／削除申請：'+deletion+'／投稿先：'+(f.platform||'未確認')+'。\n\n'+next;
   }
-
-  send.addEventListener('click',async function(){
-    const text=input.value.trim();
-    if(!text)return;
-    message(text,'user');
-    input.value='';
-    history.push({role:'user',content:text});
-    send.disabled=true;
-    try{
-      if(engine){
-        setStatus('AIが返答を考えています…');
-        const recent=history.slice(-8);
-        const response=await engine.chat.completions.create({
-          messages:[{role:'system',content:systemPrompt},...recent],
-          temperature:0.3,
-          max_tokens:220
-        });
-        const answer=response&&response.choices&&response.choices[0]&&response.choices[0].message
-          ?response.choices[0].message.content:'返答を取得できませんでした。もう一度お試しください。';
-        message(answer,'ai');
-        history.push({role:'assistant',content:answer});
-        setStatus('AI接続中：Qwen2.5 0.5B');
-      }else{
-        const answer=fallback(text);
-        message(answer,'ai');
-        history.push({role:'assistant',content:answer});
-        setStatus('キーワード式デモ：AI未読み込み');
-      }
+      // 相談の分類と次の質問はTACHIEのルールエンジンが決定する。
+      // 小型モデルの生成文を、案内や法律判断に直接使用しない。
+      const answer=ruleEngine(text);
+      message(answer,'ai');
+      history.push({role:'assistant',content:answer});
+      setStatus(engine?'TACHIEルールエンジン稼働中（ローカルモデル準備済み）':'TACHIEルールエンジン稼働中');
     }catch(error){
       const detail=error&&error.message?error.message:String(error);
       message('AIの処理でエラーが発生しました。ページを再読み込みし、必要ならAIを再読み込みしてください。','ai');
