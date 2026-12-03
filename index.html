@@ -299,4 +299,159 @@ mainNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 back.onclick=()=>{if(currentStep===0||title.textContent==='選択内容を整理しました'){reset();return}currentStep=Math.max(0,currentStep-1);delete answers[steps[currentStep].key];renderStep()};
 reset();
 </script>
+
+
+<section id="tachie-free-chat" style="max-width:680px;margin:32px auto;padding:20px;border:1px solid #cfe5f2;border-radius:16px;background:#f5fbff;color:#243746">
+
+  <h2 style="margin-top:0">TACHIE AI｜相談デモ</h2>
+
+  <p style="font-size:13px;color:#607887">相談内容を文章で入力してください。画像・動画や個人情報は入力しないでください。</p>
+
+  <div id="tachie-chat-log" aria-live="polite" style="min-height:120px;max-height:340px;overflow:auto;padding:12px;background:white;border-radius:10px;margin:14px 0">
+
+    <p>こんにちは。まず、どのようなことで困っていますか？</p>
+
+  </div>
+
+  <textarea id="tachie-chat-input" rows="3" placeholder="相談内容を入力..." style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #b8d5e5;border-radius:9px;font:inherit"></textarea>
+
+  <button id="tachie-chat-send" type="button" style="margin-top:10px;padding:11px 20px;border:0;border-radius:9px;background:#398db8;color:white;font-size:15px">送信</button>
+
+  <p style="font-size:11px;color:#607887">これはキーワードによる試作デモです。実際のAI相談・法律判断・相談受付ではありません。</p>
+
+</section>
+
+<script>
+
+(function(){
+
+  const log=document.getElementById('tachie-chat-log');
+
+  const input=document.getElementById('tachie-chat-input');
+
+  const send=document.getElementById('tachie-chat-send');
+
+  if(!log||!input||!send)return;
+
+  let category='';
+
+  let step=0;
+
+  function message(text,who){
+
+    const p=document.createElement('p');
+
+    p.textContent=text;
+
+    p.style.cssText='padding:10px 12px;border-radius:10px;white-space:pre-wrap;'+
+
+      (who==='user'?'background:#e5f2fa;margin-left:18%;':'background:#f0f4f6;margin-right:8%');
+
+    log.appendChild(p);
+
+    log.scrollTop=log.scrollHeight;
+
+  }
+
+  function reply(text){
+
+    message(text,'ai');
+
+  }
+
+  function classify(text){
+
+    if(/脅迫|脅す|金銭を要求|お金を要求/.test(text))return 'threat';
+
+    if(/なりすまし|偽アカウント|偽アカ/.test(text))return 'impersonation';
+
+    if(/無断|勝手に|加工|公開|拡散|顔写真|画像|動画/.test(text))return 'image';
+
+    return 'other';
+
+  }
+
+  function respond(text){
+
+    if(step===0){
+
+      category=classify(text);
+
+      step=1;
+
+      if(category==='image'){
+
+        reply('状況を整理します。その画像や動画は、現在もSNSなどで他の人が見られる状態ですか？');
+
+      }else if(category==='impersonation'){
+
+        reply('確認します。その偽アカウントは、現在も公開・利用されていますか？');
+
+      }else if(category==='threat'){
+
+        reply('まず安全を確認します。今すぐ身の危険を感じる状況ですか？');
+
+      }else{
+
+        reply('状況をもう少し確認します。困っているのは、画像や動画の問題、なりすまし、脅迫、その他のどれに近いですか？');
+
+      }
+
+      return;
+
+    }
+
+    if(step===1){
+
+      step=2;
+
+      if(category==='threat'){
+
+        reply('回答ありがとう。差し迫った危険がある場合は、チャットより安全確保を優先し、日本なら110番や近くの信頼できる大人に助けを求めてください。そうでなければ、相手から具体的に何を要求されていますか？');
+
+      }else if(category==='image'||category==='impersonation'){
+
+        reply('確認ありがとう。投稿先のサービスに、削除や通報の申請を行いましたか？');
+
+      }else{
+
+        reply('ありがとう。いつ頃から起きている問題ですか？');
+
+      }
+
+      return;
+
+    }
+
+    step=3;
+
+    reply('ここまでの情報を整理します。\n\n【状況の整理】\n入力された内容だけでは、まだ詳細な事実確認が必要です。\n\n【関係する法律や制度】\n内容や公開状況、年齢、同意の有無などによって関係する制度が異なります。現時点では断定できません。\n\n【具体的な対応方法】\n・投稿のURL、アカウント名、日時などを記録する\n・サービスの通報・削除申請を確認する\n・画像や動画そのものを他人に転送しない\n・未成年の場合は、信頼できる大人と一緒に対応する\n\n【公的な相談先】\n違法・有害情報相談センターや法務省の人権相談などが候補です。\n\nこれは試作段階の一般情報です。個別の法律判断ではありません。');
+
+  }
+
+  send.addEventListener('click',function(){
+
+    const text=input.value.trim();
+
+    if(!text)return;
+
+    message(text,'user');
+
+    input.value='';
+
+    if(step>=3){
+
+      reply('新しい相談を始めるには、ページを再読み込みしてください。');
+
+      return;
+
+    }
+
+    respond(text);
+
+  });
+
+})();
+
+</script>
 </body></html>
