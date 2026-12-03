@@ -302,156 +302,141 @@ reset();
 
 
 <section id="tachie-free-chat" style="max-width:680px;margin:32px auto;padding:20px;border:1px solid #cfe5f2;border-radius:16px;background:#f5fbff;color:#243746">
-
   <h2 style="margin-top:0">TACHIE AI｜相談デモ</h2>
-
-  <p style="font-size:13px;color:#607887">相談内容を文章で入力してください。画像・動画や個人情報は入力しないでください。</p>
-
-  <div id="tachie-chat-log" aria-live="polite" style="min-height:120px;max-height:340px;overflow:auto;padding:12px;background:white;border-radius:10px;margin:14px 0">
-
-    <p>こんにちは。まず、どのようなことで困っていますか？</p>
-
+  <p style="font-size:13px;color:#607887">文章で相談できます。画像・動画や氏名、住所、アカウント名などの個人情報は入力しないでください。</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
+    <button id="tachie-ai-load" type="button" style="padding:11px 16px;border:0;border-radius:9px;background:#287fa9;color:white;font-size:14px">AIを読み込む</button>
+    <span id="tachie-ai-status" role="status" style="font-size:12px;color:#526d7c">AI未読み込み：キーワード式デモが使えます</span>
   </div>
-
+  <div id="tachie-chat-log" aria-live="polite" style="min-height:120px;max-height:340px;overflow:auto;padding:12px;background:white;border-radius:10px;margin:14px 0">
+    <p>こんにちは。TACHIEです。どのようなことで困っていますか？</p>
+  </div>
   <textarea id="tachie-chat-input" rows="3" placeholder="相談内容を入力..." style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #b8d5e5;border-radius:9px;font:inherit"></textarea>
-
   <button id="tachie-chat-send" type="button" style="margin-top:10px;padding:11px 20px;border:0;border-radius:9px;background:#398db8;color:white;font-size:15px">送信</button>
-
-  <p style="font-size:11px;color:#607887">これはキーワードによる試作デモです。実際のAI相談・法律判断・相談受付ではありません。</p>
-
+  <p style="font-size:11px;color:#607887;line-height:1.6">AIはこの端末のブラウザ内で動作します。モデルの取得にはインターネット接続が必要です。相談内容は入力しないでください。これは開発用デモで、実際の相談受付・法律判断ではありません。</p>
 </section>
 
 <script>
-
 (function(){
-
   const log=document.getElementById('tachie-chat-log');
-
   const input=document.getElementById('tachie-chat-input');
-
   const send=document.getElementById('tachie-chat-send');
+  const loadButton=document.getElementById('tachie-ai-load');
+  const status=document.getElementById('tachie-ai-status');
+  if(!log||!input||!send||!loadButton||!status)return;
 
-  if(!log||!input||!send)return;
+  const MODEL_ID='Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+  const systemPrompt=[
+    'あなたはTACHIEの開発用デモAIです。日本語で、落ち着いた自然な文体を使います。',
+    '目的は、画像・動画の無断加工や公開、拡散、なりすまし等について、相談者の状況を整理し、安全な一般情報を示すことです。',
+    '最初に相談内容を短く受け止め、必要な確認質問を一度に一つだけ行ってください。',
+    '相談者に責任を押し付けたり、SNS利用を控えるだけの回答をしたりしないでください。',
+    '法律の適用や事実関係を断定しないでください。不明な点は不明と明示してください。',
+    '画像・動画そのもの、氏名、住所、学校名、アカウント名、URLなどの個人情報を求めないでください。',
+    '性的な画像や動画の作成・送信・転載を促さないでください。未成年者が関係する可能性がある内容では特に慎重に対応してください。',
+    '差し迫った危険がある場合は、チャットを続けるより安全確保と信頼できる大人・公的機関への相談を優先するよう案内してください。',
+    '専門家による確認が必要な事項を明示し、法律相談や公的窓口の代わりだと主張しないでください。',
+    '回答は簡潔にし、質問は一つずつ進めてください。'
+  ].join('\n');
 
-  let category='';
-
-  let step=0;
+  let engine=null;
+  let loading=false;
+  let history=[];
 
   function message(text,who){
-
     const p=document.createElement('p');
-
     p.textContent=text;
-
-    p.style.cssText='padding:10px 12px;border-radius:10px;white-space:pre-wrap;'+
-
-      (who==='user'?'background:#e5f2fa;margin-left:18%;':'background:#f0f4f6;margin-right:8%');
-
+    p.style.cssText='padding:10px 12px;border-radius:10px;white-space:pre-wrap;line-height:1.65;'+
+      (who==='user'?'background:#e5f2fa;margin-left:12%;':'background:#f0f4f6;margin-right:6%');
     log.appendChild(p);
-
     log.scrollTop=log.scrollHeight;
-
   }
 
-  function reply(text){
+  function setStatus(text){status.textContent=text;}
 
-    message(text,'ai');
-
-  }
-
-  function classify(text){
-
-    if(/脅迫|脅す|金銭を要求|お金を要求/.test(text))return 'threat';
-
-    if(/なりすまし|偽アカウント|偽アカ/.test(text))return 'impersonation';
-
-    if(/無断|勝手に|加工|公開|拡散|顔写真|画像|動画/.test(text))return 'image';
-
-    return 'other';
-
-  }
-
-  function respond(text){
-
-    if(step===0){
-
-      category=classify(text);
-
-      step=1;
-
-      if(category==='image'){
-
-        reply('状況を整理します。その画像や動画は、現在もSNSなどで他の人が見られる状態ですか？');
-
-      }else if(category==='impersonation'){
-
-        reply('確認します。その偽アカウントは、現在も公開・利用されていますか？');
-
-      }else if(category==='threat'){
-
-        reply('まず安全を確認します。今すぐ身の危険を感じる状況ですか？');
-
-      }else{
-
-        reply('状況をもう少し確認します。困っているのは、画像や動画の問題、なりすまし、脅迫、その他のどれに近いですか？');
-
-      }
-
-      return;
-
+  loadButton.addEventListener('click',async function(){
+    if(engine||loading)return;
+    loading=true;
+    loadButton.disabled=true;
+    loadButton.textContent='読み込み中…';
+    setStatus('WebLLMを準備しています。初回は時間がかかります。');
+    try{
+      const webllm=await import('https://esm.run/@mlc-ai/web-llm');
+      engine=await webllm.CreateMLCEngine(MODEL_ID,{
+        initProgressCallback:function(progress){
+          const detail=progress&&progress.text?progress.text:'モデルを読み込んでいます';
+          setStatus(detail);
+        }
+      });
+      setStatus('AI準備完了：Qwen2.5 0.5B');
+      loadButton.textContent='AI読み込み済み';
+    }catch(error){
+      engine=null;
+      const detail=error&&error.message?error.message:String(error);
+      setStatus('読み込み失敗：'+detail.slice(0,180));
+      loadButton.disabled=false;
+      loadButton.textContent='もう一度読み込む';
+    }finally{
+      loading=false;
     }
-
-    if(step===1){
-
-      step=2;
-
-      if(category==='threat'){
-
-        reply('回答ありがとう。差し迫った危険がある場合は、チャットより安全確保を優先し、日本なら110番や近くの信頼できる大人に助けを求めてください。そうでなければ、相手から具体的に何を要求されていますか？');
-
-      }else if(category==='image'||category==='impersonation'){
-
-        reply('確認ありがとう。投稿先のサービスに、削除や通報の申請を行いましたか？');
-
-      }else{
-
-        reply('ありがとう。いつ頃から起きている問題ですか？');
-
-      }
-
-      return;
-
-    }
-
-    step=3;
-
-    reply('ここまでの情報を整理します。\n\n【状況の整理】\n入力された内容だけでは、まだ詳細な事実確認が必要です。\n\n【関係する法律や制度】\n内容や公開状況、年齢、同意の有無などによって関係する制度が異なります。現時点では断定できません。\n\n【具体的な対応方法】\n・投稿のURL、アカウント名、日時などを記録する\n・サービスの通報・削除申請を確認する\n・画像や動画そのものを他人に転送しない\n・未成年の場合は、信頼できる大人と一緒に対応する\n\n【公的な相談先】\n違法・有害情報相談センターや法務省の人権相談などが候補です。\n\nこれは試作段階の一般情報です。個別の法律判断ではありません。');
-
-  }
-
-  send.addEventListener('click',function(){
-
-    const text=input.value.trim();
-
-    if(!text)return;
-
-    message(text,'user');
-
-    input.value='';
-
-    if(step>=3){
-
-      reply('新しい相談を始めるには、ページを再読み込みしてください。');
-
-      return;
-
-    }
-
-    respond(text);
-
   });
 
-})();
+  function classify(text){
+    if(/脅迫|脅す|金銭を要求|お金を要求/.test(text))return 'threat';
+    if(/なりすまし|偽アカウント|偽アカ/.test(text))return 'impersonation';
+    if(/無断|勝手に|加工|公開|拡散|顔写真|画像|動画/.test(text))return 'image';
+    return 'other';
+  }
 
+  function fallback(text){
+    if(history.length===1){
+      const category=classify(text);
+      if(category==='image')return '状況を整理します。その画像や動画は、現在も他の人が見られる状態ですか？画像やURLは送らず、「はい」「いいえ」「わからない」のいずれかで教えてください。';
+      if(category==='impersonation')return '確認します。そのアカウントは、現在も公開・利用されているようですか？アカウント名やURLは入力しないでください。';
+      if(category==='threat')return 'まず安全を確認します。今すぐ身の危険を感じていますか？差し迫った危険があれば、近くの信頼できる大人や緊急窓口に助けを求めてください。';
+      return '状況をもう少し把握したいです。困っているのは、画像・動画、なりすまし、脅迫、その他のどれに近いですか？';
+    }
+    return '教えてくれてありがとう。次に、投稿先サービスへの削除・通報申請は行いましたか？まだの場合も、そのまま教えてください。個人情報や画像は送らないでください。';
+  }
+
+  send.addEventListener('click',async function(){
+    const text=input.value.trim();
+    if(!text)return;
+    message(text,'user');
+    input.value='';
+    history.push({role:'user',content:text});
+    send.disabled=true;
+    try{
+      if(engine){
+        setStatus('AIが返答を考えています…');
+        const recent=history.slice(-8);
+        const response=await engine.chat.completions.create({
+          messages:[{role:'system',content:systemPrompt},...recent],
+          temperature:0.3,
+          max_tokens:220
+        });
+        const answer=response&&response.choices&&response.choices[0]&&response.choices[0].message
+          ?response.choices[0].message.content:'返答を取得できませんでした。もう一度お試しください。';
+        message(answer,'ai');
+        history.push({role:'assistant',content:answer});
+        setStatus('AI接続中：Qwen2.5 0.5B');
+      }else{
+        const answer=fallback(text);
+        message(answer,'ai');
+        history.push({role:'assistant',content:answer});
+        setStatus('キーワード式デモ：AI未読み込み');
+      }
+    }catch(error){
+      const detail=error&&error.message?error.message:String(error);
+      message('AIの処理でエラーが発生しました。ページを再読み込みし、必要ならAIを再読み込みしてください。','ai');
+      setStatus('AIエラー：'+detail.slice(0,140));
+      engine=null;
+      loadButton.disabled=false;
+      loadButton.textContent='AIを再読み込み';
+    }finally{
+      send.disabled=false;
+    }
+  });
+})();
 </script>
 </body></html>
