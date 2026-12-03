@@ -384,6 +384,15 @@ reset();
   // TACHIE側で相談内容を分類し、未確認の項目に応じて次の質問を決める。
   const caseState={category:null,visibility:null,deletion:null,platform:null,threat:null};
   function extractFacts(text){
+    const previous=history.length?history[history.length-1].content:'';
+    if(/現在も.*見られる状態ですか/.test(previous)){
+      if(/^(はい|見られる|公開中|まだ見られる)[。！! ]*$/.test(text.trim())) caseState.visibility='online';
+      else if(/^(いいえ|削除された|見られない|非公開)[。！! ]*$/.test(text.trim())) caseState.visibility='removed';
+    }
+    if(/削除・通報申請は行いましたか/.test(previous)){
+      if(/^(はい|申請した|通報した|済み)[。！! ]*$/.test(text.trim())) caseState.deletion='done';
+      else if(/^(いいえ|まだ|していない|未申請)[。！! ]*$/.test(text.trim())) caseState.deletion='not_done';
+    }
     if(/脅迫|脅す|金銭を要求|お金を要求|要求している/.test(text)) caseState.threat=true;
     else if(/脅迫はない|脅されていない|要求はない/.test(text)) caseState.threat=false;
     if(/なりすまし|偽アカウント|偽アカ/.test(text)) caseState.category='impersonation';
